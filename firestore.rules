@@ -1,0 +1,213 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMonthKey(monthKey) {
+      return monthKey is string && monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidCurrency(code) {
+      return code in ['INR', 'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'SGD'];
+    }
+
+    function isValidCategory(category) {
+      return category in ['FOOD', 'GROCERIES', 'TRANSPORT', 'BILLS', 'HEALTH', 'SHOPPING', 'EDUCATION', 'OTHER'];
+    }
+
+    function isValidPaymentMethod(method) {
+      return method in ['CASH', 'PHONEPE', 'GPAY', 'UPI', 'CARD', 'BANK'];
+    }
+
+    function isValidUserPreferences(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.userId == request.auth.uid &&
+             data.currencyCode is string &&
+             isValidCurrency(data.currencyCode) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidExpense(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.title.matches('.*\\S.*') &&
+             data.amountMinor is int &&
+             data.amountMinor >= 1 &&
+             data.amountMinor <= 99999999999 &&
+             data.category is string &&
+             isValidCategory(data.category) &&
+             data.paymentMethod is string &&
+             isValidPaymentMethod(data.paymentMethod) &&
+             data.dateEpochDay is int &&
+             data.dateEpochDay >= 0 &&
+             data.dateEpochDay <= 100000 &&
+             data.note is string &&
+             data.note.size() <= 300 &&
+             data.receiptAttached is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidMonthlySummary(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.userId == request.auth.uid &&
+             data.yearMonth is int &&
+             data.yearMonth >= 0 &&
+             data.yearMonth <= 40000 &&
+             data.totalMinor is int &&
+             data.totalMinor >= 0 &&
+             data.totalMinor <= 9999999999999 &&
+             data.expenseCount is int &&
+             data.expenseCount >= 0 &&
+             data.expenseCount <= 1000000 &&
+             data.dailyTotals is map &&
+             data.dailyTotals.size() <= 31 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'currencyCode', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'currencyCode', 'updatedAt']) &&
+                       isValidUserPreferences(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       isValidUserPreferences(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['currencyCode', 'updatedAt']);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+
+      match /expenses/{expenseId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(expenseId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(expenseId) &&
+                         incoming().keys().hasAll([
+                           'userId',
+                           'title',
+                           'amountMinor',
+                           'category',
+                           'paymentMethod',
+                           'dateEpochDay',
+                           'note',
+                           'receiptAttached',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId',
+                           'title',
+                           'amountMinor',
+                           'category',
+                           'paymentMethod',
+                           'dateEpochDay',
+                           'note',
+                           'receiptAttached',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         isValidExpense(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(expenseId) &&
+                         isValidExpense(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title',
+                           'amountMinor',
+                           'category',
+                           'paymentMethod',
+                           'dateEpochDay',
+                           'note',
+                           'receiptAttached',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(expenseId);
+      }
+
+      match /summaries/{monthKey} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidMonthKey(monthKey);
+        allow list: if false;
+
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidMonthKey(monthKey) &&
+                         incoming().keys().hasAll([
+                           'userId',
+                           'yearMonth',
+                           'totalMinor',
+                           'expenseCount',
+                           'dailyTotals',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId',
+                           'yearMonth',
+                           'totalMinor',
+                           'expenseCount',
+                           'dailyTotals',
+                           'updatedAt'
+                         ]) &&
+                         isValidMonthlySummary(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidMonthKey(monthKey) &&
+                         isValidMonthlySummary(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().yearMonth == existing().yearMonth &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'totalMinor',
+                           'expenseCount',
+                           'dailyTotals',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidMonthKey(monthKey);
+      }
+    }
+  }
+}

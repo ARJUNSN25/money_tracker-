@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user display preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "ISO 4217 currency code used to display amounts and totals.",
+          "enum": ["INR", "USD", "EUR", "GBP", "JPY", "AUD", "CAD", "SGD"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "currencyCode", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "A single real-money expense record belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short non-whitespace description of what the expense was for (1-120 chars)."
+        },
+        "amountMinor": {
+          "type": "integer",
+          "description": "Amount stored in minor units (hundredths of currency unit, > 0)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense category enum key.",
+          "enum": ["FOOD", "GROCERIES", "TRANSPORT", "BILLS", "HEALTH", "SHOPPING", "EDUCATION", "OTHER"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment method enum key.",
+          "enum": ["CASH", "PHONEPE", "GPAY", "UPI", "CARD", "BANK"]
+        },
+        "dateEpochDay": {
+          "type": "integer",
+          "description": "Local calendar date encoded as UTC epoch day."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short note (0-300 chars)."
+        },
+        "receiptAttached": {
+          "type": "boolean",
+          "description": "Whether the user referenced a receipt photo on-device while entering this expense."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amountMinor",
+        "category",
+        "paymentMethod",
+        "dateEpochDay",
+        "note",
+        "receiptAttached",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlySummary": {
+      "title": "MonthlySummary",
+      "description": "Pre-aggregated monthly and daily expense totals keyed by yyyy-MM so Home reads only 1 summary document.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "yearMonth": {
+          "type": "integer",
+          "description": "Encoded year * 12 + zero-based month index."
+        },
+        "totalMinor": {
+          "type": "integer",
+          "description": "Total spending in minor units for the month (>= 0)."
+        },
+        "expenseCount": {
+          "type": "integer",
+          "description": "Count of expenses in the month (>= 0)."
+        },
+        "dailyTotals": {
+          "type": "object",
+          "description": "Map of day-of-month string keys ('1'..'31') to minor-unit totals (max 31 entries)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "yearMonth", "totalMinor", "expenseCount", "dailyTotals", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Stores user currency preference keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Subcollection storing all expense entries owned by {userId}, indexed on (dateEpochDay DESC, createdAt DESC)."
+    },
+    "/users/{userId}/summaries/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlySummary" },
+      "description": "Pre-aggregated monthly and daily totals keyed by yyyy-MM for O(1) Home totals reads."
+    }
+  }
+}

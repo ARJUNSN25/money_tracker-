@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">Money Track</string>
+    <string name="home_headline">This is Money Track</string>
+    <string name="home_subtitle">Simple daily spending, saved safely to your account.</string>
+    <string name="btn_enter_manual">Enter expense manually</string>
+    <string name="btn_auto_import">Auto import/scan</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="sign_in_tagline">Keep track of every rupee, coffee, bill, and cash payment in one calm place.</string>
+    <string name="sign_in_privacy_note">Your expenses stay private and synced to your Google account.</string>
+    <string name="sign_in_cancelled">Sign-in was cancelled. Tap the button when you are ready.</string>
+    <string name="sign_in_failed">Could not sign in right now. Please try again.</string>
+
+    <string name="label_todays_total">Today\'s total</string>
+    <string name="label_month_total">This month total</string>
+    <string name="label_recent_expenses">Recent expenses</string>
+    <string name="empty_expenses_title">No expenses yet</string>
+    <string name="empty_expenses_body">Tap \"Enter expense manually\" or pick a receipt photo to log your first expense.</string>
+
+    <string name="entry_title_add">Add expense</string>
+    <string name="entry_title_edit">Edit expense</string>
+    <string name="field_date">Date</string>
+    <string name="field_title">What was it for?</string>
+    <string name="field_title_placeholder">e.g. Lunch at canteen, Milk, Bus pass</string>
+    <string name="field_category">Category</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_amount_placeholder">0.00</string>
+    <string name="field_payment_method">Payment method</string>
+    <string name="field_note">Short note (optional)</string>
+    <string name="field_note_placeholder">Add a quick reminder if needed</string>
+    <string name="btn_save_expense">Save expense</string>
+    <string name="btn_update_expense">Update expense</string>
+    <string name="btn_delete_expense">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_retry">Try again</string>
+    <string name="btn_load_more_expenses">Load older expenses</string>
+    <string name="btn_export_csv">Export CSV</string>
+    <string name="btn_exporting_csv">Exporting…</string>
+    <string name="cd_export_csv">Export all recorded expenses to a CSV file</string>
+    <string name="btn_done">Back to home</string>
+    <string name="btn_add_another">Add another</string>
+
+    <string name="receipt_preview_title">Product / receipt photo</string>
+    <string name="receipt_preview_hint">Add the price and details below. Photo stays on your device.</string>
+    <string name="receipt_action_replace">Change photo</string>
+    <string name="receipt_action_retake">Retake photo</string>
+    <string name="receipt_action_gallery">Gallery</string>
+    <string name="receipt_action_remove">Remove</string>
+    <string name="receipt_badge_attached">Photo referenced</string>
+
+    <string name="import_sheet_title">Auto import / scan</string>
+    <string name="import_sheet_subtitle">Take a photo of the product or pick an image, then add the price.</string>
+    <string name="import_take_photo">Take photo of product</string>
+    <string name="import_take_photo_desc">Opens your camera to capture the product or price tag.</string>
+    <string name="import_choose_gallery">Choose from gallery</string>
+    <string name="import_choose_gallery_desc">Pick an existing product or receipt photo.</string>
+    <string name="camera_permission_denied">Camera permission is needed to take a photo. You can allow it or choose from your gallery.</string>
+    <string name="camera_unavailable">Could not open the camera on this device. Try choosing from your gallery.</string>
+    <string name="open_app_settings">App settings</string>
+
+    <string name="saved_dialog_title">Expense saved</string>
+    <string name="saved_dialog_subtitle">Here are your updated totals:</string>
+    <string name="delete_dialog_title">Delete this expense?</string>
+    <string name="delete_dialog_body">This will permanently remove it from your account and update your totals.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_account_section">Account</string>
+    <string name="settings_currency_section">Display currency</string>
+    <string name="settings_currency_note">Changing currency updates symbols immediately without converting existing numbers.</string>
+    <string name="btn_sign_out">Sign out</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_app_logo">Money Track logo</string>
+    <string name="hint_drag_logo_3d">Drag logo to tilt in 3D</string>
+    <string name="cd_welcome_art">Warm illustration of a wallet, coin jar, and receipt</string>
+    <string name="cd_receipt_photo">Selected receipt photo preview</string>
+    <string name="cd_close">Close</string>
+
+    <string name="error_title_required">Please enter what this expense was for.</string>
+    <string name="error_title_too_long">Please keep the title under 120 characters.</string>
+    <string name="error_amount_required">Please enter a valid amount greater than 0.</string>
+    <string name="error_amount_too_large">Please enter a smaller amount.</string>
+    <string name="error_note_too_long">Please keep the note under 300 characters.</string>
+    <string name="error_load_expenses">Could not load your expenses right now.</string>
+    <string name="error_save_expense">Could not save expense. Check your connection and try again.</string>
+    <string name="error_delete_expense">Could not delete expense. Please try again.</string>
+    <string name="error_save_currency">Could not save currency preference.</string>
+</resources>

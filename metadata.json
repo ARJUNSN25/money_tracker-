@@ -1,0 +1,6 @@
+{
+  "name": "Money Track",
+  "description": "A simple, high-contrast expense tracker for everyday users with Google Sign-In, cloud sync, manual entry, on-device receipt photo preview, and live daily and monthly totals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
